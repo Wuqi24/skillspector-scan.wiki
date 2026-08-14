@@ -8,6 +8,26 @@ git clone https://github.com/Wuqi24/skillspector-scan.git "$HOME\.codex\skills\s
 
 依赖：PowerShell 5.1+（建议 7）。Python 可选：用于 AST/污点分析，缺失时自动降级为正则并在报告标注；可用 `-Python <路径>` 指定，`-NoAst` 关闭。
 
+## Codex 对话内使用（无需记参数）
+
+在 Codex（ChatGPT / 桌面端 / CLI 代理）里使用本技能时，不需要知道 `-PrePublish`、`-Brief` 等参数名：直接说需求，模型按场景自动选择参数组合。
+
+| 你说的话（示例） | 自动使用的参数 |
+|:---|:---|
+| 扫一下我装的所有技能 / 全部技能检查一遍 | `-AllInstalled` |
+| 这个技能安全吗 / 帮我看看 xxx 技能 | `-Path <目录>` |
+| 简单说说 / 用简报看下 xxx | `-Path <目录> -Brief` |
+| 发布到 GitHub 前检查 / 会不会泄露 api key / 有没有 .env / 有没有密钥文件 | `-Path <发布源目录> -PrePublish` |
+| 查 git 历史有没有泄露过密钥 | `-Path <目录> -GitHistory` |
+| 看完整明细 / 详细报告 | `-Path <目录> -Full` |
+| 查依赖漏洞 | `-Path <目录> -CheckCVE`（联网查询，离线自动降级） |
+| 结果存成 JSON / 报告文件 | `-Path <目录> -Json -Output <文件>` |
+| 标记这个技能已审：放行 / 拒绝 | `-MarkVerified allow\|deny -Path <目录>` |
+| 误报太多，压一下 / 建立基线 | `-InitBaseline` 或 `-Baseline <文件>` |
+| 批量扫某个文件夹里的未安装技能 | `-Dir <技能文件夹>`（可加 `-Parallel`） |
+
+用词不必固定，模型按语义映射；无法确定目标时会反问一句，而不是要求用户背参数。
+
 ## 入口语义（skill 是最小审核单位）
 
 - `-Path`：优先解释为单个技能。检测到 `SKILL.md` 即输出 `Target Type: skill`；指向含多个技能的仓库/分类目录时自动拆分为多个独立技能 Target（附 Warning，`-Interactive` 可先选择）；普通目录仍可扫描，但标注 `not recognized as isolated skill`
@@ -64,6 +84,12 @@ git clone https://github.com/Wuqi24/skillspector-scan.git "$HOME\.codex\skills\s
 | `-GitHistory` / `-GitDepth <n>` | 扫描 git 历史中最近提交的疑似密钥（默认 20 次） |
 | `-MaxFileBytes <n>` | 单文件读取上限（默认 1 MiB，有安全下限） |
 
+**发布前检查**
+
+| 参数 | 说明 |
+|:---|:---|
+| `-PrePublish` | 发布前门禁：黑名单文件（.env/密钥文件）+ 内容疑似密钥 + git 历史疑似密钥；只提醒不拦截（必须与 `-Path` 配对） |
+
 **开发维护**
 
 | 参数 | 说明 |
@@ -96,9 +122,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File $scan -MarkVerified allow -P
 
 # 批量并行
 powershell -NoProfile -ExecutionPolicy Bypass -File $scan -AllInstalled -Parallel
+
+# 发布前门禁检查（上传 GitHub 前跑一遍）
+powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <发布源目录> -PrePublish
 ```
 
-退出码：`0` 正常（无 >50 分目标）；`1` 存在 >50 分目标；`2` 出错。
+退出码：普通/简报模式 `0` 正常（无 >50 分目标）、`1` 存在 >50 分目标、`2` 出错；`-PrePublish` 模式 `0` 通过、`1` 有风险、`2` 参数或环境错误（如 git 不可用）。
 
 ## 报告解读
 

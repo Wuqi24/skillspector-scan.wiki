@@ -15,11 +15,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\skillsp
 
 # 扫描单个技能（简报模式）
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\skillspector-scan\scripts\scan.ps1" -Path <技能目录> -Brief
+
+# 发布前门禁检查（上传 GitHub 前跑一遍）
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\skillspector-scan\scripts\scan.ps1" -Path <发布源目录> -PrePublish
 ```
 
 ## 页面导航
 
 - [[使用指南|Usage]]：完整使用文档（入口语义、CLI 参数、输出解读、简报模式、已审记录）
+- 在 Codex 对话内无需记参数：直接说需求（如“发布前检查”“扫描全部技能”），模型自动选择模式
 - 更多页面陆续补充（FAQ、规则库说明等）
 
 ## 相关仓库
