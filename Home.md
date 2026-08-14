@@ -1,1 +1,27 @@
-Welcome to the skillspector-scan wiki!
+# skillspector-scan Wiki
+
+skillspector-scan：离线静态安全审查工具，逐个审核本地 AI Agent 技能（Codex skill）。识别提示注入、数据外泄、供应链、危险代码调用等 16+ 类风险，输出通俗安全报告。
+
+最小审核单位是**单个 skill**：一个 skill → 一个 Target → 一个 Scan Result → 一个审核决策。不安装、不运行目标技能的任何脚本；风险标签为自动推断，不替代人工裁决。
+
+## 快速开始
+
+```powershell
+# 安装（仓库名 = 技能名，直接克隆到技能目录）
+git clone https://github.com/Wuqi24/skillspector-scan.git "$HOME\.codex\skills\skillspector-scan"
+
+# 扫描所有已安装技能
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\skillspector-scan\scripts\scan.ps1" -AllInstalled
+
+# 扫描单个技能（简报模式）
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\skillspector-scan\scripts\scan.ps1" -Path <技能目录> -Brief
+```
+
+## 页面导航
+
+- [[使用指南|Usage]]：完整使用文档（入口语义、CLI 参数、输出解读、简报模式、已审记录）
+- 更多页面陆续补充（FAQ、规则库说明等）
+
+## 相关仓库
+
+- 母仓库（技能索引）：https://github.com/Wuqi24/codex-skills
