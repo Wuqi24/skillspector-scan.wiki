@@ -5,7 +5,6 @@
 **新增**
 
 - 云端 CI workflow 跨仓库引用完整可用：workflow_call 输入定义、目标/扫描器双 checkout、默认扫描路径、布尔输入类型修正
-- 显式最小权限 `permissions: contents: read`：修复其他仓库引用时的 `actions: write` 校验失败，README / Wiki 示例同步
 - README 新增云端 CI 使用章节，含完整可复制的调用示例
 
 **优化**
@@ -13,6 +12,12 @@
 - 扫描器 checkout 移出目标仓库工作区，避免自扫范围污染
 - 移除 artifact 上传等写权限，配合仓库默认只读 token 即可运行
 - 用真实公开 skill 仓库（provencher/codex-skills）模拟验证：跨仓库引用开箱即用，云端完整扫描通过
+
+**修复**
+
+- 跨仓库引用启动失败：显式最小权限 `permissions: contents: read`，消除 `actions: write` 校验错误；README / Wiki 示例同步
+- 发布门禁自扫误报 CRITICAL：workflow / README 变更后未刷新自扫哈希白名单，发布流程补充 `-RebakeSelfHashes`
+- Docker 恶意夹具校验假失败：`docker run` 检出 CRITICAL 返回 1 导致步骤提前退出，改为由 Python 按报告内容判定
 
 ## v1.2.0（2026-08-15）
 
@@ -29,10 +34,13 @@
 
 **优化**
 
-- 跨平台：USERPROFILE 空值保护 + pwsh 回退（Linux / 容器可用）
 - 自扫豁免扩展：test/fixtures 由 MANIFEST 控制，reason-codes 契约纳入核心文件集
 - 测试体系：52 → 72 项（架构不变量 T53-T60、Evidence T61-T64、Provenance T65-T67、Ledger T68-T72）
 - 文档：产品定位语、skill-vetter 致谢、Ledger 说明
+
+**修复**
+
+- 跨平台：USERPROFILE 空值保护 + pwsh 回退（Linux / 容器可用）
 
 ## v1.1.1（2026-08-14）
 
@@ -59,9 +67,12 @@
 **优化**
 
 - 自扫豁免三层加固：内容指纹（目录名 + frontmatter + 哨兵）+ 文件集白名单 + 核心文件哈希白名单
-- TT3 下标污点修复（`os.environ["X"]` 流入执行入口）
 - 描述表合一（engineMap 单表）、`-RegistryStats` 注册表统计
 - BOM 保留（Windows PowerShell 5.1 中文兼容）、测试 CODEX_HOME 确定性
+
+**修复**
+
+- TT3 下标污点（`os.environ["X"]` 流入执行入口）
 
 **删除**：毒库设计残留（规则注册表冻结单源）
 
