@@ -1,0 +1,69 @@
+# 更新历程（Changelog）
+
+## v1.2.0（2026-08-15）
+
+**新增**
+
+- Docker 容器化扫描：`docker/Dockerfile` + 使用文档 + evil-test 验证夹具，`docker run` 免安装扫描
+- 云端 CI workflow：`.github/workflows/skill-scan.yml`，可被其他仓库引用（workflow_call），无本地环境也能扫
+- Evidence 层：JSON 新增 `evidence[]`、`evidence_refs`、`target_id`；硬约束：无证据不进正式 Finding
+- Provenance 全链路：`engine / extractor / rule_id / source_type / parent_evidence_ids`，Finding 新增 `analyzer`
+- Inspection Ledger：`audit.inspection_run_id` + `inspection[]`（engine 生命周期 + 冻结 reason_code），旁路不改变评分
+- 规则成对夹具：9 个 rule-pair（positive/negative）+ SSRF 地址分类 semantic 矩阵 + MANIFEST 控制
+- 高风险隔离建议：score ≥ 51 报告自动提示“建议 Docker / 云端 CI 隔离复扫”
+- 外部扫描器显式配置：`SKILLSPECTOR_AGUARA` / `SKILLSPECTOR_SKILL_SCANNER` 环境变量
+
+**优化**
+
+- 跨平台：USERPROFILE 空值保护 + pwsh 回退（Linux / 容器可用）
+- 自扫豁免扩展：test/fixtures 由 MANIFEST 控制，reason-codes 契约纳入核心文件集
+- 测试体系：52 → 72 项（架构不变量 T53-T60、Evidence T61-T64、Provenance T65-T67、Ledger T68-T72）
+- 文档：产品定位语、skill-vetter 致谢、Ledger 说明
+
+**删除**：无（完全向后兼容，rules.yaml 未变）
+
+## v1.1.1（2026-08-14）
+
+**新增**
+
+- `-PrePublish` 发布前门禁：黑名单文件（.env/密钥文件）+ 内容疑似密钥 + git 历史疑似密钥；只提醒不拦截（exit 0=通过 / 1=有风险 / 2=参数错误）
+- Codex 对话速查表：用户无需记参数，直接说需求（“发布前检查”“扫描全部技能”）即可
+
+**优化**
+
+- README / SKILL.md 文档同步；NVIDIA SkillSpector 致谢
+
+**删除**：无
+
+## v1.1.0（2026-08-13，迁移至独立仓库 skillspector-scan）
+
+**新增**
+
+- 发布布局重构：母仓库索引 + 每技能独立子仓库
+- Skill 最小审核单位：`-Path` 自动识别技能根（SKILL.md）并拆分目标，Scope 输出
+- 外部扫描器适配：自动探测 `aguara` / `skill-scanner`，命中归一为 `EXT_AGUARA` / `EXT_SKILLSCANNER`；缺失 SKIP 不报错，`-NoExt` 关闭
+- JSON 报告 `engines` 检查器状态（on/skipped/disabled/degraded）
+- `-CheckDeps` 检查器可用性输出
+- 显式裁决协议：只读审查，是否安装/放行永远由用户决定
+
+**优化**
+
+- 自扫豁免三层加固：内容指纹（目录名 + frontmatter + 哨兵）+ 文件集白名单 + 核心文件哈希白名单
+- TT3 下标污点修复（`os.environ["X"]` 流入执行入口）
+- 描述表合一（engineMap 单表）、`-RegistryStats` 注册表统计
+- BOM 保留（Windows PowerShell 5.1 中文兼容）、测试 CODEX_HOME 确定性
+
+**删除**：毒库设计残留（规则注册表冻结单源）
+
+## v1.0.0（2026-08-12，首次公开发布）
+
+**新增**
+
+- 技能骨架 + 16+ 类静态安全审查：提示注入、反拒答/越狱、系统提示泄露、记忆投毒、过度自主权、触发词滥用、外部指令来源（OWASP AST05）、数据外泄、污点外传、SSRF、供应链、危险代码调用、提权、持久化、工具滥用等
+- 简报模式（`-Brief`）：事实 + 推断两段式、行为概要、TOP3、注释词法识别、关联规则
+- 规则注册表（冻结，非毒库）：唯一规则源，不支持联网更新
+- 已审记录（`-MarkVerified`）：文件 SHA-256 清单 + 结论 + 日期，内容变化自动失效
+- 离线依赖分析、Python AST / JS 行为分析、base64 解码复查、符号链接越界检测、git 历史密钥、编码探测
+- OWASP Agentic Skills 分类映射
+
+**删除**：无（首个版本）
