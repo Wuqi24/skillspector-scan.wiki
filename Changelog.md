@@ -1,5 +1,19 @@
 # 更新历程（Changelog）
 
+## v1.2.1（2026-08-16）
+
+**新增**
+
+- 云端 CI workflow 跨仓库引用完整可用：workflow_call 输入定义、目标/扫描器双 checkout、默认扫描路径、布尔输入类型修正
+- 显式最小权限 `permissions: contents: read`：修复其他仓库引用时的 `actions: write` 校验失败，README / Wiki 示例同步
+- README 新增云端 CI 使用章节，含完整可复制的调用示例
+
+**优化**
+
+- 扫描器 checkout 移出目标仓库工作区，避免自扫范围污染
+- 移除 artifact 上传等写权限，配合仓库默认只读 token 即可运行
+- 用真实公开 skill 仓库（provencher/codex-skills）模拟验证：跨仓库引用开箱即用，云端完整扫描通过
+
 ## v1.2.0（2026-08-15）
 
 **新增**

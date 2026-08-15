@@ -26,11 +26,19 @@ docker run --rm -v "C:\技能所在路径\技能名:/skills/技能名:ro" skills
 其他仓库引用可复用 workflow（无本地环境）：
 
 ```yaml
-uses: Wuqi24/skillspector-scan/.github/workflows/skill-scan.yml@main
-with:
-  skill_path: '.'          # 或 skills/my-skill
-  mode: prepublish         # 或 full
+name: scan-skill
+on: workflow_dispatch
+jobs:
+  scan:
+    permissions:
+      contents: read
+    uses: Wuqi24/skillspector-scan/.github/workflows/skill-scan.yml@main
+    with:
+      skill_path: '.'          # 或 skills/my-skill
+      mode: prepublish         # 或 full
 ```
+
+`permissions: contents: read` 是必需的：workflow 已声明最小权限，引用方不写会报 `actions: write` 校验错误。
 
 ## Codex 对话内使用（无需记参数）
 
