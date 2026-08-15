@@ -20,8 +20,6 @@
 - 测试体系：52 → 72 项（架构不变量 T53-T60、Evidence T61-T64、Provenance T65-T67、Ledger T68-T72）
 - 文档：产品定位语、skill-vetter 致谢、Ledger 说明
 
-**删除**：无（完全向后兼容，rules.yaml 未变）
-
 ## v1.1.1（2026-08-14）
 
 **新增**
@@ -32,8 +30,6 @@
 **优化**
 
 - README / SKILL.md 文档同步；NVIDIA SkillSpector 致谢
-
-**删除**：无
 
 ## v1.1.0（2026-08-13，迁移至独立仓库 skillspector-scan）
 
@@ -66,4 +62,3 @@
 - 离线依赖分析、Python AST / JS 行为分析、base64 解码复查、符号链接越界检测、git 历史密钥、编码探测
 - OWASP Agentic Skills 分类映射
 
-**删除**：无（首个版本）
