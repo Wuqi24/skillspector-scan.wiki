@@ -1,6 +1,6 @@
 [[English|Rules]] | [[简体中文|Rules.zh-CN]]
 
-# 📋 规则库说明（Rules）
+# 📋 规则库说明
 
 ## 规则注册表
 

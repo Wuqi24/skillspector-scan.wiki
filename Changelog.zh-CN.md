@@ -1,6 +1,6 @@
 [[English|Changelog]] | [[简体中文|Changelog.zh-CN]]
 
-# 📝 更新历程（Changelog）
+# 📝 更新日志
 
 ## v1.2.2（2026-08-16）
 
