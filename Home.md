@@ -28,6 +28,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\skillsp
 - [[规则库说明|Rules]]：规则注册表结构与分类总览
 - 在 Codex 对话内无需记参数：直接说需求（如“发布前检查”“扫描全部技能”），模型自动选择模式
 
+## 安全与责任
+
+- 本工具是**启发式静态审查**：`score` / `severity` / `decision_recommendation` 均为自动推断与策略建议，**不构成安全保证**
+- 安装、放行或执行任何技能前，请独立核验报告证据；决策后果由使用者自行承担
+- 完整声明见仓库 [SECURITY.md](https://github.com/Wuqi24/skillspector-scan/blob/main/SECURITY.md) 与 README「安全边界与免责声明」
+
 ## 相关仓库
 
 - 母仓库（技能索引）：https://github.com/Wuqi24/codex-skills

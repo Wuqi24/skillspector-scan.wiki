@@ -47,6 +47,14 @@ score 是风险排序建议，不是裁决。`score=100 / CRITICAL` 表示检出
 
 引用方 workflow 必须显式声明 `permissions: contents: read`。可复用 workflow 已声明最小权限，调用方不写会在启动前校验失败；完整示例见 [[使用指南|Usage]] 与子仓库 README。
 
+## 扫描结果能作为安全保证吗？
+
+不能。扫描是启发式静态分析，存在误报与漏报；`score` / `severity` / `decision_recommendation` 只是自动推断与策略建议，不构成安全认证或保证。安装决策请独立核验证据后自行负责。
+
+## 使用本工具造成的损失谁负责？
+
+本项目按 MIT 许可提供，无明示或默示担保；因使用本工具或其输出（包括依据报告安装、执行被审查技能）造成的任何直接或间接损失，作者与贡献者不承担责任。完整免责声明见仓库 `SECURITY.md` 与 README「安全边界与免责声明」。
+
 ## 详细规则与检查点去哪看？
 
 见 [[规则库说明|Rules]]，或仓库内 `references/checklist.md`（逐类检查点）与 `rules/rules.yaml`（冻结规则注册表）。
