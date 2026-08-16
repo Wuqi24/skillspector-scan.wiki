@@ -1,5 +1,24 @@
 # 更新历程（Changelog）
 
+## v1.2.2（2026-08-16）
+
+**新增**
+
+- Exception Asset 完整性校验：`test/fixtures/MANIFEST.json` 建立独立 trusted hash 域（`$ExceptionAssetHashes`，与 SelfHashes 分离）；存在必须匹配官方哈希，篡改即禁用豁免并恢复完整扫描（T73）
+- 审计完整性：`target.inventory[]`（真实扫描边界）+ `target.completeness{}`（7 维覆盖质量，独立于 score）+ `target.content_hash`（内容审计身份）+ `inspection[].error`（独立原因字段）（T74-T77）
+- Verification 结果指纹：`finding_fingerprint` / `evidence_fingerprint`（正式风险 Finding 与其引用 Evidence 的 ID 聚合哈希）；新状态 `stale_result` / `unbound`，旧记录不冒充 valid（T78-T80）
+- Decision Policy 层：`data/policy.yaml`（severity→ALLOW/REVIEW/BLOCK 建议）、`policy_hash` 进 audit/ledger/verified/baseline、baseline 版本绑定（不匹配禁用 suppression+warning）、`-Reviewer` 审计字段（T81-T84）
+- Decision 展示收敛：CLI/Brief「决策建议」行（只读投影）、`decision_reason[]`（severity + policy_rule 同源）、多 target policy aggregation（BLOCK > REVIEW > ALLOW）（T85-T87）
+
+**修复**
+
+- 夹具移出 release tree 后的自扫豁免信任边界：此前修改 MANIFEST 可登记恶意文件并静默扩大豁免（score=0 绕过），现已封堵；修改 Exception Asset 不会静默扩大扫描豁免
+- verified 目录跨平台：USERPROFILE 为空时回退 HOME（Linux/macOS 容器可用）
+
+**删除**
+
+- fixtures（`test/fixtures/`、`docker/fixtures/`）移出 release tree，保留在独立 `fixtures` 分支，仅用于开发与 CI 回归恢复；安装后的技能包不再含夹具 SKILL.md（缓解技能枚举卡顿）
+
 ## v1.2.1（2026-08-16）
 
 **新增**
