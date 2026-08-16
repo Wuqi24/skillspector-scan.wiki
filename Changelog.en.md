@@ -78,7 +78,7 @@
 
 **Added**
 
-- Release layout refactor: mother-repo index + per-skill standalone sub-repo
+- Release layout refactor: main-repo index + per-skill standalone sub-repo
 - Skill as minimal audit unit: `-Path` auto-detects skill roots (SKILL.md) and splits targets; Scope output
 - External scanner adapters: auto-detects `aguara` / `skill-scanner`, normalizing hits to `EXT_AGUARA` / `EXT_SKILLSCANNER`; SKIP (not error) when missing; `-NoExt` disables
 - JSON report `engines` checker status (on/skipped/disabled/degraded)

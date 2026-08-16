@@ -42,4 +42,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\skillsp
 
 ## 🔗 Related Repositories
 
-- 🏠 Mother repo (skill index): https://github.com/Wuqi24/codex-skills
+- 🏠 Main repo (skill index): https://github.com/Wuqi24/codex-skills
