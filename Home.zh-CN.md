@@ -1,4 +1,4 @@
-[English](Home.md) | [简体中文](Home.zh-CN.md)
+[[English|Home]] | [[简体中文|Home]]
 
 # 🛡️ skillspector-scan Wiki
 

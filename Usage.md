@@ -1,4 +1,4 @@
-[English](Usage.md) | [简体中文](Usage.zh-CN.md)
+[[English|Usage]] | [[简体中文|Usage]]
 
 # 📘 Usage
 

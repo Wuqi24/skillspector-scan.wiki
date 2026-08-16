@@ -1,4 +1,4 @@
-[English](Changelog.md) | [简体中文](Changelog.zh-CN.md)
+[[English|Changelog]] | [[简体中文|Changelog]]
 
 # 📝 Changelog
 
