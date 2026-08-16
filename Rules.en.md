@@ -1,4 +1,4 @@
-[[English|Rules]] | [[简体中文|规则库说明]]
+[[English|Rules.en]] | [[简体中文|规则库说明]]
 
 # 📋 Rules
 

@@ -1,4 +1,4 @@
-[[English|Usage]] | [[简体中文|使用指南]]
+[[English|Usage.en]] | [[简体中文|使用指南]]
 
 # 📘 Usage
 
