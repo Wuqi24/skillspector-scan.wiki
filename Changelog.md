@@ -1,4 +1,4 @@
-[[English|Changelog]] | [[简体中文|Changelog]]
+[[English|Changelog]] | [[简体中文|Changelog.zh-CN]]
 
 # 📝 Changelog
 

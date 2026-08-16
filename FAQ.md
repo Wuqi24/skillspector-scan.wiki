@@ -1,4 +1,4 @@
-[[English|FAQ]] | [[简体中文|FAQ]]
+[[English|FAQ]] | [[简体中文|FAQ.zh-CN]]
 
 # ❓ FAQ
 
