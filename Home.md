@@ -1,4 +1,4 @@
-[[English|Home]] | [[简体中文|Home.zh-CN]]
+[[English|Home]] | [[简体中文|首页]]
 
 # 🛡️ skillspector-scan Wiki
 
@@ -30,7 +30,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.codex\skills\skillsp
 
 - 📘 [[Usage]]: full usage docs (path semantics, CLI parameters, report interpretation, brief mode, verified records)
 - 📝 [[Changelog]]: v1.0.0 → v1.2.2 additions / optimizations / fixes / removals
-- ❓ [[FAQ]]: common questions (privacy, false positives, no-install options, security boundaries)
+- ❓ [[常见问题]]: common questions (privacy, false positives, no-install options, security boundaries)
 - 📋 [[Rules]]: rule registry structure & category overview
 - 💬 Inside Codex conversations you don't need to remember parameters: just describe what you need (e.g., "pre-publish check", "scan all skills"); the model picks the mode automatically
 

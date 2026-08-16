@@ -1,4 +1,4 @@
-[[English|FAQ]] | [[简体中文|FAQ.zh-CN]]
+[[English|FAQ]] | [[简体中文|常见问题]]
 
 # ❓ 常见问题
 
@@ -47,7 +47,7 @@ score 是风险排序建议，不是裁决。`score=100 / CRITICAL` 表示检出
 
 ## 云端 CI 引用时报 actions: write 错误？
 
-引用方 workflow 必须显式声明 `permissions: contents: read`。可复用 workflow 已声明最小权限，调用方不写会在启动前校验失败；完整示例见 [[使用指南|Usage]] 与子仓库 README。
+引用方 workflow 必须显式声明 `permissions: contents: read`。可复用 workflow 已声明最小权限，调用方不写会在启动前校验失败；完整示例见 [[使用指南]] 与子仓库 README。
 
 ## 扫描结果能作为安全保证吗？
 
@@ -59,4 +59,4 @@ score 是风险排序建议，不是裁决。`score=100 / CRITICAL` 表示检出
 
 ## 详细规则与检查点去哪看？
 
-见 [[规则库说明|Rules]]，或仓库内 `references/checklist.md`（逐类检查点）与 `rules/rules.yaml`（冻结规则注册表）。
+见 [[规则库说明]]，或仓库内 `references/checklist.md`（逐类检查点）与 `rules/rules.yaml`（冻结规则注册表）。
