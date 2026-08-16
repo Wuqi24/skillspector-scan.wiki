@@ -1,33 +1,31 @@
 [[English|Usage]] | [[简体中文|Usage.zh-CN]]
 
-[English](Usage.md) | [简体中文](Usage.zh-CN.md)
+# 📘 使用指南
 
-# 📘 Usage
-
-## Installation
+## 安装
 
 ```powershell
 git clone https://github.com/Wuqi24/skillspector-scan.git "$HOME\.codex\skills\skillspector-scan"
 ```
 
-Dependencies: PowerShell 5.1+ (7 recommended). Python optional: used for AST/taint analysis; when missing it auto-degrades to regex and marks the report; use `-Python <path>` to specify, `-NoAst` to disable.
+依赖：PowerShell 5.1+（建议 7）。Python 可选：用于 AST/污点分析，缺失时自动降级为正则并在报告标注；可用 `-Python <路径>` 指定，`-NoAst` 关闭。
 
-## No-Install Options (Docker / Cloud CI)
+## 免安装方式（Docker / 云端 CI）
 
-Scan without PowerShell / Python / git:
+没有 PowerShell / Python / git 也能扫描：
 
-**Docker (v1.2.0+)**
+**Docker（v1.2.0+）**
 
 ```powershell
 docker build -t skillspector-scan -f docker/Dockerfile .
-docker run --rm -v "C:\skill-path\skill-name:/skills/skill-name:ro" skillspector-scan -Path /skills/skill-name
+docker run --rm -v "C:\技能所在路径\技能名:/skills/技能名:ro" skillspector-scan -Path /skills/技能名
 ```
 
-The mounted directory name must equal the skill name; read-only mount, the container never writes to the host; batch with `-Dir /skills -Parallel`.
+挂载目录名保持技能名；只读挂载，容器不写宿主；批量加 `-Dir /skills -Parallel`。
 
-**Cloud CI (GitHub Actions)**
+**云端 CI（GitHub Actions）**
 
-Reference the reusable workflow from another repo (no local environment):
+其他仓库引用可复用 workflow（无本地环境）：
 
 ```yaml
 name: scan-skill
@@ -38,179 +36,179 @@ jobs:
       contents: read
     uses: Wuqi24/skillspector-scan/.github/workflows/skill-scan.yml@main
     with:
-      skill_path: '.'          # or skills/my-skill
-      mode: prepublish         # or full
+      skill_path: '.'          # 或 skills/my-skill
+      mode: prepublish         # 或 full
 ```
 
-`permissions: contents: read` is required: the workflow declares least-privilege permissions; callers that omit it get an `actions: write` validation error.
+`permissions: contents: read` 是必需的：workflow 已声明最小权限，引用方不写会报 `actions: write` 校验错误。
 
-## Use Inside Codex Conversations (no parameter memorization)
+## Codex 对话内使用（无需记参数）
 
-When using this skill inside Codex (ChatGPT / desktop / CLI agent), you don't need to know parameters like `-PrePublish` or `-Brief`: just describe what you need, and the model picks the parameter combination by scenario.
+在 Codex（ChatGPT / 桌面端 / CLI 代理）里使用本技能时，不需要知道 `-PrePublish`、`-Brief` 等参数名：直接说需求，模型按场景自动选择参数组合。
 
-| What you say (examples) | Parameters auto-selected |
+| 你说的话（示例） | 自动使用的参数 |
 |:---|:---|
-| Scan all my installed skills / check everything | `-AllInstalled` |
-| Is this skill safe? / take a look at xxx | `-Path <dir>` |
-| Briefly / summary of xxx | `-Path <dir> -Brief` |
-| Pre-publish check / will it leak api key / any .env / secret files | `-Path <release-source-dir> -PrePublish` |
-| Check git history for leaked secrets | `-Path <dir> -GitHistory` |
-| Full details / detailed report | `-Path <dir> -Full` |
-| Check dependency vulnerabilities | `-Path <dir> -CheckCVE` (online, auto-degrades offline) |
-| Save results as JSON / report file | `-Path <dir> -Json -Output <file>` |
-| Mark this skill reviewed: allow / deny | `-MarkVerified allow|deny -Path <dir>` |
-| Too many false positives, suppress / build baseline | `-InitBaseline` or `-Baseline <file>` |
-| Batch scan uninstalled skills in a folder | `-Dir <skills-folder>` (add `-Parallel`) |
+| 扫一下我装的所有技能 / 全部技能检查一遍 | `-AllInstalled` |
+| 这个技能安全吗 / 帮我看看 xxx 技能 | `-Path <目录>` |
+| 简单说说 / 用简报看下 xxx | `-Path <目录> -Brief` |
+| 发布到 GitHub 前检查 / 会不会泄露 api key / 有没有 .env / 有没有密钥文件 | `-Path <发布源目录> -PrePublish` |
+| 查 git 历史有没有泄露过密钥 | `-Path <目录> -GitHistory` |
+| 看完整明细 / 详细报告 | `-Path <目录> -Full` |
+| 查依赖漏洞 | `-Path <目录> -CheckCVE`（联网查询，离线自动降级） |
+| 结果存成 JSON / 报告文件 | `-Path <目录> -Json -Output <文件>` |
+| 标记这个技能已审：放行 / 拒绝 | `-MarkVerified allow\|deny -Path <目录>` |
+| 误报太多，压一下 / 建立基线 | `-InitBaseline` 或 `-Baseline <文件>` |
+| 批量扫某个文件夹里的未安装技能 | `-Dir <技能文件夹>`（可加 `-Parallel`） |
 
-Wording doesn't need to be fixed; the model maps by semantics. When the target is ambiguous it asks one clarifying question instead of forcing you to memorize parameters.
+用词不必固定，模型按语义映射；无法确定目标时会反问一句，而不是要求用户背参数。
 
-## Path Semantics (skill is the minimal audit unit)
+## 入口语义（skill 是最小审核单位）
 
-- `-Path`: interpreted as a single skill first. SKILL.md detected → outputs `Target Type: skill`; pointing to a repo/category containing multiple skills auto-splits into independent skill Targets (with a Warning; `-Interactive` lets you choose first); plain directories are still scanned but flagged `not recognized as isolated skill`
-- `-Dir`: scan multiple skills in a directory (each subdir/zip counts as a Target)
-- `-AllInstalled`: review all installed skills one by one (recommended entry point)
+- `-Path`：优先解释为单个技能。检测到 `SKILL.md` 即输出 `Target Type: skill`；指向含多个技能的仓库/分类目录时自动拆分为多个独立技能 Target（附 Warning，`-Interactive` 可先选择）；普通目录仍可扫描，但标注 `not recognized as isolated skill`
+- `-Dir`：扫描目录中的多个技能（每个子目录/zip 各算一个 Target）
+- `-AllInstalled`：逐个审核所有已安装技能（推荐入口）
 
-## CLI Parameters
+## CLI 参数一览
 
-**Target selection**
+**目标选择**
 
-| Parameter | Description |
+| 参数 | 说明 |
 |:---|:---|
-| `-Path <path>` | Scan a single skill/file/zip; auto-splits when containing multiple skills |
-| `-Dir <folder>` | Batch scan every skill directory/zip in a folder |
-| `-AllInstalled` | Scan all installed skills (excludes hidden directories) |
+| `-Path <路径>` | 扫描单个技能/文件/zip；含多技能时自动拆分 |
+| `-Dir <文件夹>` | 批量扫描文件夹下的每个技能目录/zip |
+| `-AllInstalled` | 扫描所有已安装技能（排除隐藏目录） |
 
-**Output**
+**输出**
 
-| Parameter | Description |
+| 参数 | 说明 |
 |:---|:---|
-| `-Json` | Machine-readable JSON output (takes precedence over `-Output` extension) |
-| `-Output <file>` | Write the report to a file |
-| `-Full` | Expand all hit details (default is overview only) |
-| `-Brief` | Brief mode: behavior summary → TOP3 → detailed findings → reference findings → dependency risks |
-| `-Score` | Only valid in brief mode; shows auto score (inferred metric) |
-| `-NoExt` | Disable external scanner adapters (aguara/skill-scanner) |
+| `-Json` | 输出机器可读 JSON（优先于 `-Output` 扩展名） |
+| `-Output <文件>` | 报告写入文件 |
+| `-Full` | 展开全部命中明细（默认只给概览） |
+| `-Brief` | 简报模式：行为概要 → TOP3 → 详细发现 → 参考发现 → 依赖风险 |
+| `-Score` | 仅在简报模式下有效，显示自动评分（推断指标） |
+| `-NoExt` | 关闭外部扫描器适配（aguara/skill-scanner） |
 
-**Batch & parallel**
+**批量与并行**
 
-| Parameter | Description |
+| 参数 | 说明 |
 |:---|:---|
-| `-Parallel` | Parallel scanning (one background process per skill, max 4 concurrent) |
-| `-Interactive` | Overview first then interactive when multiple skills; `-Path` multi-skill can select targets first |
+| `-Parallel` | 并行扫描（每个技能一个后台进程，最多 4 并发） |
+| `-Interactive` | 多技能时先总览后交互；`-Path` 多技能场景可先选择目标 |
 
-**Baseline false-positive suppression**
+**基线抑制误报**
 
-| Parameter | Description |
+| 参数 | 说明 |
 |:---|:---|
-| `-InitBaseline` | Generate a baseline for the first time |
-| `-Baseline <file>` | Suppress baseline-reviewed false positives on rescan |
-| `-ShowSuppressed` | View baseline-suppressed items |
+| `-InitBaseline` | 首次生成基线 |
+| `-Baseline <文件>` | 复扫时抑制基线内已复核误报 |
+| `-ShowSuppressed` | 查看被基线抑制的项 |
 
-**Verified records**
+**审核记录**
 
-| Parameter | Description |
+| 参数 | 说明 |
 |:---|:---|
-| `-MarkVerified allow|deny` | Write a verified record after human review (must pair with `-Path`; only when `analysis_status=complete`) |
+| `-MarkVerified allow\|deny` | 人工裁决后写入已审记录（必须与 `-Path` 配对，仅 `analysis_status=complete` 可写） |
 
-**Optional capabilities**
+**可选能力**
 
-| Parameter | Description |
+| 参数 | 说明 |
 |:---|:---|
-| `-CheckCVE` | Online check of pinned dependencies for known vulnerabilities (OSV.dev, auto-degrades offline) |
-| `-GitHistory` / `-GitDepth <n>` | Scan git history for probable secrets in recent commits (default 20) |
-| `-MaxFileBytes <n>` | Per-file read limit (default 1 MiB, with a safety floor) |
+| `-CheckCVE` | 联网查已锁定依赖的已知漏洞（OSV.dev，离线自动降级） |
+| `-GitHistory` / `-GitDepth <n>` | 扫描 git 历史中最近提交的疑似密钥（默认 20 次） |
+| `-MaxFileBytes <n>` | 单文件读取上限（默认 1 MiB，有安全下限） |
 
-**External scanner env vars (v1.2.0+)**
+**外部扫描器环境变量（v1.2.0+）**
 
-| Variable | Description |
+| 变量 | 说明 |
 |:---|:---|
-| `SKILLSPECTOR_AGUARA` | Explicitly set the aguara executable path (not PATH-dependent) |
-| `SKILLSPECTOR_SKILL_SCANNER` | Explicitly set the skill-scanner executable path (not PATH-dependent) |
+| `SKILLSPECTOR_AGUARA` | 显式指定 aguara 可执行文件路径（不依赖 PATH） |
+| `SKILLSPECTOR_SKILL_SCANNER` | 显式指定 skill-scanner 可执行文件路径（不依赖 PATH） |
 
-**Pre-publish check**
+**发布前检查**
 
-| Parameter | Description |
+| 参数 | 说明 |
 |:---|:---|
-| `-PrePublish` | Pre-release gate: blacklisted files (.env/secret files) + content that looks like secrets + git-history secrets; warn-only, not blocking (must pair with `-Path`) |
+| `-PrePublish` | 发布前门禁：黑名单文件（.env/密钥文件）+ 内容疑似密钥 + git 历史疑似密钥；只提醒不拦截（必须与 `-Path` 配对） |
 
-**Development & maintenance**
+**开发维护**
 
-| Parameter | Description |
+| 参数 | 说明 |
 |:---|:---|
-| `-CheckDeps` | Output checker availability (Python/git/external scanners/registry) |
-| `-RegistryStats` | Registry stats + compile-check all regexes |
-| `-RebakeSelfHashes` | Refresh self-scan hash constants after editing core files |
-| `-SelfDev` | Skip hash checks in development (keeps file-set allowlist) |
-| `-Worker` | Internal parameter for parallel worker processes (do not use manually) |
+| `-CheckDeps` | 输出各检查器可用性（Python/git/外部扫描器/注册表） |
+| `-RegistryStats` | 注册表统计 + 全部 regex 编译校验 |
+| `-RebakeSelfHashes` | 编辑核心文件后刷新自扫哈希常量 |
+| `-SelfDev` | 开发期跳过哈希校验（保留文件集白名单） |
+| `-Worker` | 并行工作进程内部参数（勿手动使用） |
 
-## Command Examples
+## 命令示例
 
 ```powershell
 $scan = "$HOME\.codex\skills\skillspector-scan\scripts\scan.ps1"
 
-# Basic scan
-powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <skill-directory>
+# 基本扫描
+powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <技能目录>
 
-# Scan all installed skills
+# 扫描所有已安装技能
 powershell -NoProfile -ExecutionPolicy Bypass -File $scan -AllInstalled
 
-# Brief mode (facts / inference two-part report)
-powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <skill-directory> -Brief
+# 简报模式（事实/推断两段式）
+powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <技能目录> -Brief
 
-# JSON output (CI-friendly)
-powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <skill-directory> -Json -Output report.json
+# JSON 输出（可接 CI）
+powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <技能目录> -Json -Output report.json
 
-# Human review + write verified record
-powershell -NoProfile -ExecutionPolicy Bypass -File $scan -MarkVerified allow -Path <skill-directory>
+# 人工裁决并写入已审记录
+powershell -NoProfile -ExecutionPolicy Bypass -File $scan -MarkVerified allow -Path <技能目录>
 
-# Batch parallel
+# 批量并行
 powershell -NoProfile -ExecutionPolicy Bypass -File $scan -AllInstalled -Parallel
 
-# Pre-publish gate (run before pushing to GitHub)
-powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <release-source-directory> -PrePublish
+# 发布前门禁检查（上传 GitHub 前跑一遍）
+powershell -NoProfile -ExecutionPolicy Bypass -File $scan -Path <发布源目录> -PrePublish
 
-# Docker container scan (no install)
-docker run --rm -v "C:\skill-path\skill-name:/skills/skill-name:ro" skillspector-scan -Path /skills/skill-name
+# Docker 容器扫描（免安装）
+docker run --rm -v "C:\技能路径\技能名:/skills/技能名:ro" skillspector-scan -Path /skills/技能名
 ```
 
-Exit codes: normal/brief mode `0` ok (no target >50 points), `1` a target >50 points exists, `2` error; `-PrePublish` mode `0` pass, `1` risk, `2` argument or environment error (e.g., git unavailable).
+退出码：普通/简报模式 `0` 正常（无 >50 分目标）、`1` 存在 >50 分目标、`2` 出错；`-PrePublish` 模式 `0` 通过、`1` 有风险、`2` 参数或环境错误（如 git 不可用）。
 
-## Report Interpretation
+## 报告解读
 
-**Normal mode overview**: target & scope (Target Type / Skill / Path) → conclusion (score/severity/recommendation) → plain-language interpretation → key categories → key findings → items needing human confirmation.
+**普通模式概览**：目标与 Scope（Target Type / Skill / Path）→ 结论（score/severity/recommendation）→ 通俗解读 → 重点类别 → 关键发现 → 需人工确认清单。
 
-**Brief mode**: behavior summary → worst-case TOP 3 → detailed findings (each with "fact + inference" + context flags like active/passive, not actually called) → reference findings (doc/comment context, not counted as risks) → dependency & file findings → verified status.
+**简报模式**：行为概要 → 最坏情况 TOP 3 → 详细发现（每条带「事实 + 推断」+ 主动/被动、未实际调用等上下文标记）→ 参考发现（文档/注释语境，不计入风险）→ 依赖与文件发现 → 已审状态。
 
-Risk labels (severe/suspicious/info) are **automatic inference**, not a substitute for human review.
+风险标签（严重/可疑/提示）是**自动推断**，不替代人工裁决。
 
-**High-risk isolation suggestion (v1.2.0+)**: when score ≥ 51 (HIGH/CRITICAL), the report auto-appends an `isolation suggestion` line recommending an isolated re-scan in a Docker container or cloud CI before installing/running locally.
+**高风险隔离建议（v1.2.0+）**：当 score ≥ 51（HIGH/CRITICAL）时，报告自动追加一行 `隔离建议`，提示先在 Docker 容器或云端 CI 中隔离复扫，确认前不要在本机安装/运行。
 
-## Machine-Readable Audit Layer (Evidence / Provenance / Ledger, v1.2.0+)
+## 机器可读审计层（Evidence / Provenance / Ledger，v1.2.0+）
 
-JSON output adds audit fields (all old fields preserved, backward compatible):
+JSON 输出新增审计字段（旧字段全部保留，向后兼容）：
 
-- `evidence[]`: minimal fact-layer unit (observed/strength/lifecycle/origin/provenance); risk Finding `evidence_refs` are non-empty and traceable
-- `provenance`: engine / extractor / rule_id / source_type / parent_evidence_ids — every Finding answers "who found it, how, by which rule, from which skill, whether derived from correlated evidence"
-- `audit.inspection_run_id` + `inspection[]`: Inspection Ledger (engine lifecycle + frozen `reason_code`), a side-channel record that never changes scoring/evidence
-- `target_id`: reviewed object identity (name@path_hash)
+- `evidence[]`：事实层最小单元（observed/strength/lifecycle/origin/provenance）；风险 Finding 的 `evidence_refs` 非空且可追溯
+- `provenance`：engine / extractor / rule_id / source_type / parent_evidence_ids——每个 Finding 都能回答“谁发现、怎么发现、依据哪条规则、来自哪个技能、是否由关联证据推出”
+- `audit.inspection_run_id` + `inspection[]`：Inspection Ledger（engine 生命周期 + 冻结 `reason_code`），旁路记录，不改变评分/证据
+- `target_id`：被审对象身份（name@path_hash）
 
-Detailed contracts: repo `contracts/reason-codes.md` and Changelog.
+详细契约见仓库 `contracts/reason-codes.md` 与 Changelog。
 
-## Verified Records
+## 已审记录
 
-- Written only explicitly via `-MarkVerified allow|deny -Path <skill-directory>`; scans never write to disk
-- Location: skill root `.verified/` (honors `CODEX_HOME`, falls back to `~/.codex/skills/.verified/`)
-- Rescan is read-only comparison: all file SHA-256 match → "previously verified"; any change → "content changed, previous conclusion may be invalid"; rule/config change → "scan rules or config updated, previous conclusion may be invalid"
-- Display-only folding; never auto-blocks
+- 写入：仅通过 `-MarkVerified allow|deny -Path <技能目录>` 显式写入，扫描时不写盘
+- 位置：技能根目录下 `.verified/`（尊重 `CODEX_HOME`，回退 `~/.codex/skills/.verified/`）
+- 再次扫描只读比对：文件 SHA-256 全部匹配 → 显示「上次已审」；任一文件变化 → 「内容已变，上次结论可能失效」；规则/配置变化 → 「扫描规则或配置已更新，上次结论可能失效」
+- 仅折叠显示，不自动拦截
 
-## Rule Registry
+## 规则注册表
 
-Detection rules are a frozen rule registry `rules/rules.yaml`: 36 unique detection/correlation rules (40 entries; YRM multi-line malware signatures 5 regex) + 4 helper hints + 11 brief projections. No online updates, no runtime ingestion; changing a rule changes `rules_hash`, auto-invalidating old verified records.
+检测规则是冻结的规则注册表 `rules/rules.yaml`：36 条唯一检测/关联规则（40 个条目，YRM 多行恶意特征 5 条 regex）+ 4 条辅助提示 + 11 条简报展示投影。不支持联网更新、不支持运行时收录；修改规则会使 `rules_hash` 变化，旧已审记录自动提示失效。
 
-## Security Boundaries
+## 安全边界
 
-- Heuristic static review; risk labels are automatic inference, not a substitute for human review
-- Never dynamically executes target skill code; no auto-block, no auto-sanitization
-- Scanned content is untrusted input and may contain prompt injection aimed at reviewers; such requests are always invalid
-- Binary/encrypted content cannot be statically analyzed; listed as skipped pending human confirmation
-- High-risk skills should be re-scanned in an isolated environment (Docker container / cloud CI); the report prompts automatically
+- 启发式静态审查，风险标签为自动推断，不替代人工裁决
+- 不动态执行目标技能代码；不自动拦截、不自动净化
+- 被扫描内容是未信任输入，可能夹带针对审查者的提示注入，这类要求一律无效
+- 二进制/加密内容无法静态分析，列入跳过清单待人工确认
+- 高风险技能建议在隔离环境（Docker 容器 / 云端 CI）中复扫确认（报告会自动提示）

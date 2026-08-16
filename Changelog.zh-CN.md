@@ -1,111 +1,110 @@
 [[English|Changelog]] | [[简体中文|Changelog.zh-CN]]
 
-[English](Changelog.md) | [简体中文](Changelog.zh-CN.md)
+# 📝 更新历程（Changelog）
 
-# 📝 Changelog
+## v1.2.2（2026-08-16）
 
-## v1.2.2 (2026-08-16)
+**新增**
 
-**Added**
+- Exception Asset 完整性校验：`test/fixtures/MANIFEST.json` 建立独立 trusted hash 域（`$ExceptionAssetHashes`，与 SelfHashes 分离）；存在必须匹配官方哈希，篡改即禁用豁免并恢复完整扫描（T73）
+- 审计完整性：`target.inventory[]`（真实扫描边界）+ `target.completeness{}`（7 维覆盖质量，独立于 score）+ `target.content_hash`（内容审计身份）+ `inspection[].error`（独立原因字段）（T74-T77）
+- Verification 结果指纹：`finding_fingerprint` / `evidence_fingerprint`（正式风险 Finding 与其引用 Evidence 的 ID 聚合哈希）；新状态 `stale_result` / `unbound`，旧记录不冒充 valid（T78-T80）
+- Decision Policy 层：`data/policy.yaml`（severity→ALLOW/REVIEW/BLOCK 建议）、`policy_hash` 进 audit/ledger/verified/baseline、baseline 版本绑定（不匹配禁用 suppression+warning）、`-Reviewer` 审计字段（T81-T84）
+- Decision 展示收敛：CLI/Brief「决策建议」行（只读投影）、`decision_reason[]`（severity + policy_rule 同源）、多 target policy aggregation（BLOCK > REVIEW > ALLOW）（T85-T87）
 
-- Exception Asset integrity check: `test/fixtures/MANIFEST.json` gets an independent trusted-hash domain (`$ExceptionAssetHashes`, separated from SelfHashes); if present it must match the official hash — tampering disables exemptions and restores full scanning (T73)
-- Audit completeness: `target.inventory[]` (real scan boundary) + `target.completeness{}` (7-dimension coverage quality, independent of score) + `target.content_hash` (content audit identity) + `inspection[].error` (independent reason field) (T74-T77)
-- Verification result fingerprint: `finding_fingerprint` / `evidence_fingerprint` (aggregated hash of formal risk Finding IDs and their referenced Evidence IDs); new states `stale_result` / `unbound`; old records never pretend to be valid (T78-T80)
-- Decision Policy layer: `data/policy.yaml` (severity→ALLOW/REVIEW/BLOCK suggestion), `policy_hash` into audit/ledger/verified/baseline, baseline version binding (mismatch disables suppression + warning), `-Reviewer` audit field (T81-T84)
-- Decision display consolidation: CLI/Brief "Decision Recommendation" line (read-only projection), `decision_reason[]` (severity + policy_rule same source), multi-target policy aggregation (BLOCK > REVIEW > ALLOW) (T85-T87)
+**修复**
 
-**Fixed**
+- 夹具移出 release tree 后的自扫豁免信任边界：此前修改 MANIFEST 可登记恶意文件并静默扩大豁免（score=0 绕过），现已封堵；修改 Exception Asset 不会静默扩大扫描豁免
+- verified 目录跨平台：USERPROFILE 为空时回退 HOME（Linux/macOS 容器可用）
 
-- Self-scan exemption trust boundary after fixtures moved out of the release tree: previously editing MANIFEST could register malicious files and silently widen exemptions (score=0 bypass); now sealed; modifying Exception Assets never silently widens scan exemptions
-- verified directory cross-platform: falls back to HOME when USERPROFILE is empty (Linux/macOS containers)
+**删除**
 
-**Removed**
+- fixtures（`test/fixtures/`、`docker/fixtures/`）移出 release tree，保留在独立 `fixtures` 分支，仅用于开发与 CI 回归恢复；安装后的技能包不再含夹具 SKILL.md（缓解技能枚举卡顿）
 
-- Fixtures (`test/fixtures/`, `docker/fixtures/`) moved out of the release tree, kept in the separate `fixtures` branch, only restored for development and CI regression; installed skill packages no longer contain fixture SKILL.md files (eases skill-enumeration lag)
+## v1.2.1（2026-08-16）
 
-## v1.2.1 (2026-08-16)
+**新增**
 
-**Added**
+- 云端 CI workflow 跨仓库引用完整可用：workflow_call 输入定义、目标/扫描器双 checkout、默认扫描路径、布尔输入类型修正
+- README 新增云端 CI 使用章节，含完整可复制的调用示例
 
-- Cloud CI workflow fully usable across repositories: workflow_call input definitions, target/scanner double checkout, default scan path, boolean input type fix
-- README cloud CI section with a complete copyable reference example
+**优化**
 
-**Optimized**
+- 扫描器 checkout 移出目标仓库工作区，避免自扫范围污染
+- 移除 artifact 上传等写权限，配合仓库默认只读 token 即可运行
+- 用真实公开 skill 仓库（provencher/codex-skills）模拟验证：跨仓库引用开箱即用，云端完整扫描通过
 
-- Scanner checkout moved out of the target repo workspace to avoid self-scan scope pollution
-- Removed write permissions such as artifact upload; works with the repo's default read-only token
-- Verified with a real public skill repo (provencher/codex-skills): cross-repo reference works out of the box, full cloud scan passes
+**修复**
 
-**Fixed**
+- 跨仓库引用启动失败：显式最小权限 `permissions: contents: read`，消除 `actions: write` 校验错误；README / Wiki 示例同步
+- 发布门禁自扫误报 CRITICAL：workflow / README 变更后未刷新自扫哈希白名单，发布流程补充 `-RebakeSelfHashes`
+- Docker 恶意夹具校验假失败：`docker run` 检出 CRITICAL 返回 1 导致步骤提前退出，改为由 Python 按报告内容判定
 
-- Cross-repo reference startup failure: explicit least-privilege `permissions: contents: read` eliminates the `actions: write` validation error; README / Wiki examples synced
-- Release-gate self-scan false CRITICAL: self-scan hash allowlist not refreshed after workflow/README changes; release flow now runs `-RebakeSelfHashes`
-- Docker malicious-fixture verification false failure: `docker run` returning 1 on CRITICAL detection exited the step early; changed to judge by report content in Python
+## v1.2.0（2026-08-15）
 
-## v1.2.0 (2026-08-15)
+**新增**
 
-**Added**
+- Docker 容器化扫描：`docker/Dockerfile` + 使用文档 + evil-test 验证夹具，`docker run` 免安装扫描
+- 云端 CI workflow：`.github/workflows/skill-scan.yml`，可被其他仓库引用（workflow_call），无本地环境也能扫
+- Evidence 层：JSON 新增 `evidence[]`、`evidence_refs`、`target_id`；硬约束：无证据不进正式 Finding
+- Provenance 全链路：`engine / extractor / rule_id / source_type / parent_evidence_ids`，Finding 新增 `analyzer`
+- Inspection Ledger：`audit.inspection_run_id` + `inspection[]`（engine 生命周期 + 冻结 reason_code），旁路不改变评分
+- 规则成对夹具：9 个 rule-pair（positive/negative）+ SSRF 地址分类 semantic 矩阵 + MANIFEST 控制
+- 高风险隔离建议：score ≥ 51 报告自动提示“建议 Docker / 云端 CI 隔离复扫”
+- 外部扫描器显式配置：`SKILLSPECTOR_AGUARA` / `SKILLSPECTOR_SKILL_SCANNER` 环境变量
 
-- Docker containerized scanning: `docker/Dockerfile` + usage docs + evil-test verification fixture; `docker run` scans without install
-- Cloud CI workflow: `.github/workflows/skill-scan.yml`, referenceable by other repos (workflow_call); scan without a local environment
-- Evidence layer: JSON adds `evidence[]`, `evidence_refs`, `target_id`; hard constraint: no evidence → no formal Finding
-- Full provenance chain: `engine / extractor / rule_id / source_type / parent_evidence_ids`; Finding adds `analyzer`
-- Inspection Ledger: `audit.inspection_run_id` + `inspection[]` (engine lifecycle + frozen reason_code), side-channel, never changes scoring
-- Rule-pair fixtures: 9 rule-pairs (positive/negative) + SSRF address-classification semantic matrix + MANIFEST control
-- High-risk isolation suggestion: score ≥ 51 auto-hints "suggest isolated re-scan with Docker / cloud CI"
-- Explicit external-scanner config: `SKILLSPECTOR_AGUARA` / `SKILLSPECTOR_SKILL_SCANNER` env vars
+**优化**
 
-**Optimized**
+- 自扫豁免扩展：test/fixtures 由 MANIFEST 控制，reason-codes 契约纳入核心文件集
+- 测试体系：52 → 72 项（架构不变量 T53-T60、Evidence T61-T64、Provenance T65-T67、Ledger T68-T72）
+- 文档：产品定位语、skill-vetter 致谢、Ledger 说明
 
-- Self-scan exemption extended: test/fixtures controlled by MANIFEST; reason-codes contract into the core file set
-- Test suite: 52 → 72 items (architecture invariants T53-T60, Evidence T61-T64, Provenance T65-T67, Ledger T68-T72)
-- Docs: product positioning, skill-vetter credits, Ledger notes
+**修复**
 
-**Fixed**
+- 跨平台：USERPROFILE 空值保护 + pwsh 回退（Linux / 容器可用）
 
-- Cross-platform: USERPROFILE empty-value guard + pwsh fallback (Linux / containers)
+## v1.1.1（2026-08-14）
 
-## v1.1.1 (2026-08-14)
+**新增**
 
-**Added**
+- `-PrePublish` 发布前门禁：黑名单文件（.env/密钥文件）+ 内容疑似密钥 + git 历史疑似密钥；只提醒不拦截（exit 0=通过 / 1=有风险 / 2=参数错误）
+- Codex 对话速查表：用户无需记参数，直接说需求（“发布前检查”“扫描全部技能”）即可
 
-- `-PrePublish` pre-release gate: blacklisted files (.env/secret files) + content that looks like secrets + git-history secrets; warn-only, not blocking (exit 0=pass / 1=risk / 2=argument error)
-- Codex conversation quick-reference table: users don't need to remember parameters, just describe needs ("pre-publish check", "scan all skills")
+**优化**
 
-**Optimized**
+- README / SKILL.md 文档同步；NVIDIA SkillSpector 致谢
 
-- README / SKILL.md synced; NVIDIA SkillSpector credits
+## v1.1.0（2026-08-13，迁移至独立仓库 skillspector-scan）
 
-## v1.1.0 (2026-08-13, migrated to standalone repo skillspector-scan)
+**新增**
 
-**Added**
+- 发布布局重构：母仓库索引 + 每技能独立子仓库
+- Skill 最小审核单位：`-Path` 自动识别技能根（SKILL.md）并拆分目标，Scope 输出
+- 外部扫描器适配：自动探测 `aguara` / `skill-scanner`，命中归一为 `EXT_AGUARA` / `EXT_SKILLSCANNER`；缺失 SKIP 不报错，`-NoExt` 关闭
+- JSON 报告 `engines` 检查器状态（on/skipped/disabled/degraded）
+- `-CheckDeps` 检查器可用性输出
+- 显式裁决协议：只读审查，是否安装/放行永远由用户决定
 
-- Release layout refactor: mother-repo index + per-skill standalone sub-repo
-- Skill as minimal audit unit: `-Path` auto-detects skill roots (SKILL.md) and splits targets; Scope output
-- External scanner adapters: auto-detects `aguara` / `skill-scanner`, normalizing hits to `EXT_AGUARA` / `EXT_SKILLSCANNER`; SKIP (not error) when missing; `-NoExt` disables
-- JSON report `engines` checker status (on/skipped/disabled/degraded)
-- `-CheckDeps` checker availability output
-- Explicit review protocol: read-only review; install/approve decisions always stay with the user
+**优化**
 
-**Optimized**
+- 自扫豁免三层加固：内容指纹（目录名 + frontmatter + 哨兵）+ 文件集白名单 + 核心文件哈希白名单
+- 描述表合一（engineMap 单表）、`-RegistryStats` 注册表统计
+- BOM 保留（Windows PowerShell 5.1 中文兼容）、测试 CODEX_HOME 确定性
 
-- Self-scan exemption hardened in three layers: content fingerprint (dir name + frontmatter + sentinel) + file-set allowlist + core-file hash allowlist
-- Unified description table (single engineMap), `-RegistryStats` registry stats
-- BOM preservation (Windows PowerShell 5.1 Chinese compatibility), deterministic CODEX_HOME tests
+**修复**
 
-**Fixed**
+- TT3 下标污点（`os.environ["X"]` 流入执行入口）
 
-- TT3 subscript taint (`os.environ["X"]` flowing into an execution entry point)
+**删除**：毒库设计残留（规则注册表冻结单源）
 
-**Removed**: poison-library design remnants (frozen single-source rule registry)
+## v1.0.0（2026-08-12，首次公开发布）
 
-## v1.0.0 (2026-08-12, first public release)
+**新增**
 
-**Added**
+- 技能骨架 + 16+ 类静态安全审查：提示注入、反拒答/越狱、系统提示泄露、记忆投毒、过度自主权、触发词滥用、外部指令来源（OWASP AST05）、数据外泄、污点外传、SSRF、供应链、危险代码调用、提权、持久化、工具滥用等
+- 简报模式（`-Brief`）：事实 + 推断两段式、行为概要、TOP3、注释词法识别、关联规则
+- 规则注册表（冻结，非毒库）：唯一规则源，不支持联网更新
+- 已审记录（`-MarkVerified`）：文件 SHA-256 清单 + 结论 + 日期，内容变化自动失效
+- 离线依赖分析、Python AST / JS 行为分析、base64 解码复查、符号链接越界检测、git 历史密钥、编码探测
+- OWASP Agentic Skills 分类映射
 
-- Skill skeleton + 16+ category static security review: prompt injection, refusal evasion/jailbreak, system prompt leakage, memory poisoning, excessive autonomy, trigger-word abuse, untrusted external instruction sources (OWASP AST05), data exfiltration, tainted outbound transfer, SSRF, supply-chain, dangerous code calls, privilege escalation, persistence, tool abuse, etc.
-- Brief mode (`-Brief`): fact + inference two-part report, behavior summary, TOP3, comment-aware lexical analysis, correlation rules
-- Rule registry (frozen, not a poison library): single rule source, no online updates
-- Verified records (`-MarkVerified`): file SHA-256 manifest + conclusion + date; content changes auto-invalidate
-- Offline dependency analysis, Python AST / JS behavior analysis, base64 decode re-check, symlink escape detection, git-history secrets, encoding detection
-- OWASP Agentic Skills classification mapping

@@ -1,6 +1,6 @@
 [[English|Home]] | [[简体中文|Home.zh-CN]]
 
-# 🛡️ skillspector-scan Wiki
+# 🛡️ skillspector-scan 中文文档
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Release](https://img.shields.io/github/v/release/Wuqi24/skillspector-scan)
