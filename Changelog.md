@@ -1,20 +1,5 @@
 # 更新历程（Changelog）
 
-## v1.2.2（2026-08-16）
-
-**新增**
-
-- Exception Asset 完整性校验：`test/fixtures/MANIFEST.json` 建立独立 trusted hash 域（`$ExceptionAssetHashes`，与 SelfHashes 分离）；存在必须匹配官方哈希，篡改即禁用豁免并恢复完整扫描
-- 回归新增 T73 Exception Asset Integrity（官方 MANIFEST 豁免生效 / 篡改禁用豁免 / 无清单不豁免 / `-SelfDev` 放行），体系扩至 T1-T73
-
-**修复**
-
-- 修复夹具移出 release tree 后的自扫豁免信任边界：此前修改 MANIFEST 可登记恶意文件并静默扩大豁免（score=0 绕过），现已封堵；修改 Exception Asset 不会静默扩大扫描豁免
-
-**删除**
-
-- fixtures（`test/fixtures/`、`docker/fixtures/`）移出 release tree，保留在独立 `fixtures` 分支，仅用于开发与 CI 回归恢复；安装后的技能包不再含夹具 SKILL.md（缓解技能枚举卡顿）
-
 ## v1.2.1（2026-08-16）
 
 **新增**
